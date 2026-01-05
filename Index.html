@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Macro Tracker</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#111111" />
+  <style>
+    body { font-family: -apple-system, system-ui, Segoe UI, Roboto, Arial; margin: 16px; background:#0b0b0b; color:#f2f2f2; }
+    .card { background:#141414; padding:14px; border-radius:12px; margin-bottom:12px; border:1px solid #222; }
+    h1 { font-size: 20px; margin: 6px 0 14px; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+    label { display:block; font-size:12px; opacity:0.9; margin-top:10px; }
+    input, button { width:100%; padding:10px; border-radius:10px; border:1px solid #2a2a2a; background:#0f0f0f; color:#f2f2f2; }
+    button { background:#1e1e1e; cursor:pointer; font-weight:600; }
+    button:active { transform: translateY(1px); }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    .grid4 { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; }
+    .small { font-size: 12px; opacity:0.85; }
+    .row { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+    .pill { padding:6px 10px; border-radius:999px; border:1px solid #2a2a2a; background:#0f0f0f; font-size:12px; text-align:center; }
+    .list { margin:0; padding:0; list-style:none; }
+    .list li { padding:10px 0; border-bottom:1px solid #222; }
+    .muted { opacity:0.75; }
+    .danger { border-color:#5a1a1a; }
+    .btnRow { display:flex; gap:10px; }
+    .btnRow button { width:auto; flex:1; }
+    .favGrid { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    .favBtn { padding:12px; text-align:left; line-height:1.2; }
+    .favBtn .name { font-weight:700; }
+    .favBtn .meta { font-size:12px; opacity:0.85; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <h1>Macro Tracker</h1>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <h2>Day</h2>
+        <div class="small muted" id="todayLabel"></div>
+      </div>
+      <div class="pill">Saved on device</div>
+    </div>
+
+    <label for="datePick">Choose date</label>
+    <input id="datePick" type="date" />
+  </div>
+
+  <div class="card">
+    <h2>Targets</h2>
+    <div class="grid">
+      <div><label>Calories</label><input id="tCal" type="number" min="0" step="1" /></div>
+      <div><label>Protein (g)</label><input id="tP" type="number" min="0" step="1" /></div>
+      <div><label>Carbs (g)</label><input id="tC" type="number" min="0" step="1" /></div>
+      <div><label>Fat (g)</label><input id="tF" type="number" min="0" step="1" /></div>
+    </div>
+    <div style="margin-top:10px;">
+      <button id="saveTargetsBtn">Save Targets</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Totals</h2>
+    <div class="grid4">
+      <div class="pill" id="totCal">Cal: 0</div>
+      <div class="pill" id="totP">P: 0g</div>
+      <div class="pill" id="totC">C: 0g</div>
+      <div class="pill" id="totF">F: 0g</div>
+    </div>
+    <div class="grid4" style="margin-top:10px;">
+      <div class="pill" id="remCal">Left: 0</div>
+      <div class="pill" id="remP">Left: 0g</div>
+      <div class="pill" id="remC">Left: 0g</div>
+      <div class="pill" id="remF">Left: 0g</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>One-tap Favorites</h2>
+    <div class="small muted">Tap a favorite to add it instantly. Use “Edit favorites” to change or delete.</div>
+    <div style="margin-top:10px;" class="favGrid" id="favGrid"></div>
+    <div style="margin-top:10px;" class="btnRow">
+      <button id="openFavEditorBtn">Edit favorites</button>
+      <button id="seedDefaultsBtn">Add common presets</button>
+    </div>
+  </div>
+
+  <div class="card" id="favEditor" style="display:none;">
+    <h2>Favorite Editor</h2>
+    <div class="small muted">Enter macros and calories will auto-calc (4/4/9). If you type calories manually, it won’t overwrite.</div>
+
+    <label>Name</label>
+    <input id="favName" placeholder="e.g., Whey shake (water)" />
+
+    <div class="grid">
+      <div><label>Calories</label><input id="favCal" type="number" min="0" step="1" /></div>
+      <div><label>Protein (g)</label><input id="favP" type="number" min="0" step="1" /></div>
+      <div><label>Carbs (g)</label><input id="favC" type="number" min="0" step="1" /></div>
+      <div><label>Fat (g)</label><input id="favF" type="number" min="0" step="1" /></div>
+    </div>
+
+    <label>Serving label (optional)</label>
+    <input id="favServing" placeholder="e.g., 1 scoop / 1 cup / 2 muffins" />
+
+    <div class="btnRow" style="margin-top:10px;">
+      <button id="saveFavBtn">Save Favorite</button>
+      <button id="closeFavEditorBtn">Close</button>
+    </div>
+
+    <div style="margin-top:12px;">
+      <h2 style="margin-bottom:6px;">Existing favorites</h2>
+      <ul class="list" id="favList"></ul>
+      <div class="small muted" id="favEmpty">No favorites yet.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Manual Add (optional)</h2>
+    <div class="small muted">Enter macros and calories auto-calc (4/4/9). If you type calories manually, it won’t overwrite.</div>
+
+    <label>Name</label>
+    <input id="fName" placeholder="e.g., Work lunch — chicken + rice" />
+
+    <div class="grid">
+      <div><label>Calories</label><input id="fCal" type="number" min="0" step="1" placeholder="0" /></div>
+      <div><label>Protein (g)</label><input id="fP" type="number" min="0" step="1" placeholder="0" /></div>
+      <div><label>Carbs (g)</label><input id="fC" type="number" min="0" step="1" placeholder="0" /></div>
+      <div><label>Fat (g)</label><input id="fF" type="number" min="0" step="1" placeholder="0" /></div>
+    </div>
+
+    <div class="btnRow" style="margin-top:10px;">
+      <button id="addBtn">Add Entry</button>
+      <button id="quickAdd100pBtn">Quick +25g protein</button>
+    </div>
+    <div class="small muted" style="margin-top:8px;">Quick add uses 25g protein ≈ 100 calories (protein only estimate).</div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <h2 style="margin:0;">Entries</h2>
+      <button id="clearDayBtn" class="danger" style="max-width:160px;">Clear Day</button>
+    </div>
+    <ul class="list" id="entryList"></ul>
+    <div class="small muted" id="emptyState">No entries yet.</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
